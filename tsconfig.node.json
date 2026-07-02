@@ -17,6 +17,9 @@
     // Include Node.js types and avoid accidentally including other `@types/*` packages.
     "types": ["node"],
 
+    // Specify the library files to be included in the compilation.
+    "lib": ["es2020.promise", "es2020.string", "es2020.bigint", "es2020.symbol.wellknown"],
+
     // Disable emitting output during `vue-tsc --build`, which is used for type-checking only.
     "noEmit": true,
 

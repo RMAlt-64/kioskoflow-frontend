@@ -1,0 +1,219 @@
+<script setup lang="ts">
+import { onMounted, ref, computed } from 'vue'
+import { useProductsStore } from '@/stores/useProductsStore'
+import { useCustomersStore } from '@/stores/useCustomersStore'
+import { useSalesStore } from '@/stores/useSalesStore'
+import { useUsersStore } from '@/stores/useUsersStore'
+import type { PaymentMethod } from '@/types'
+
+const productsStore = useProductsStore()
+const customersStore = useCustomersStore()
+const salesStore = useSalesStore()
+const usersStore = useUsersStore()
+
+const cart = ref<{ product_id: number; name: string; price: number; quantity: number; stock: number }[]>([])
+const customerSearch = ref('')
+const selectedCustomerId = ref<number | null>(null)
+const selectedCustomerName = ref('')
+const paymentMethod = ref<PaymentMethod>('Efectivo')
+const selectedUserId = ref<number | null>(null)
+const successMessage = ref('')
+const errorMessage = ref('')
+const productSearch = ref('')
+
+const filteredProducts = computed(() => {
+  const q = productSearch.value.toLowerCase().trim()
+  if (!q) return productsStore.products
+  return productsStore.products.filter(p =>
+    p.name.toLowerCase().includes(q)
+  )
+})
+
+onMounted(async () => {
+  await Promise.all([
+    productsStore.fetchAll(),
+    usersStore.create({ username: '', role: 'Empleado' }).catch(() => {}),
+  ])
+})
+
+const subtotal = computed(() =>
+  cart.value.reduce((sum, item) => sum + item.price * item.quantity, 0)
+)
+
+function addToCart(product: { id: number; name: string; price: number; stock: number }) {
+  const existing = cart.value.find(item => item.product_id === product.id)
+  if (existing) {
+    if (existing.quantity < product.stock) existing.quantity++
+    else alert('Stock insuficiente')
+  } else {
+    cart.value.push({ product_id: product.id, name: product.name, price: Number(product.price), quantity: 1, stock: product.stock })
+  }
+}
+
+function removeFromCart(productId: number) {
+  cart.value = cart.value.filter(item => item.product_id !== productId)
+}
+
+function updateQuantity(productId: number, qty: number) {
+  const item = cart.value.find(i => i.product_id === productId)
+  if (item) {
+    if (qty <= 0) removeFromCart(productId)
+    else if (qty <= item.stock) item.quantity = qty
+  }
+}
+
+let searchTimer: ReturnType<typeof setTimeout>
+function onCustomerSearch() {
+  clearTimeout(searchTimer)
+  searchTimer = setTimeout(() => {
+    if (customerSearch.value.trim()) {
+      customersStore.search(customerSearch.value.trim())
+    }
+  }, 300)
+}
+
+function selectCustomer(c: { customer_id: number; nombre: string }) {
+  selectedCustomerId.value = c.customer_id
+  selectedCustomerName.value = c.nombre
+  customerSearch.value = c.nombre
+  customersStore.searchResults = []
+}
+
+async function submitSale() {
+  successMessage.value = ''
+  errorMessage.value = ''
+
+  if (!selectedCustomerId.value || !selectedUserId.value || cart.value.length === 0 || !paymentMethod.value) {
+    errorMessage.value = 'Completá todos los campos requeridos.'
+    return
+  }
+
+  try {
+    const result = await salesStore.create({
+      user_id: selectedUserId.value,
+      customer_id: selectedCustomerId.value,
+      products: cart.value.map(item => ({ product_id: item.product_id, quantity: item.quantity })),
+      payment_method: paymentMethod.value,
+    })
+    successMessage.value = `Venta #${result.sale_id} realizada por $${Number(result.total).toFixed(2)}`
+    cart.value = []
+    selectedCustomerId.value = null
+    selectedCustomerName.value = ''
+    customerSearch.value = ''
+    await productsStore.fetchAll()
+  } catch (e: any) {
+    errorMessage.value = e.message || 'Error al procesar la venta'
+  }
+}
+</script>
+
+<template>
+  <div>
+    <div v-if="successMessage" class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg mb-4">
+      {{ successMessage }}
+    </div>
+    <div v-if="errorMessage" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg mb-4">
+      {{ errorMessage }}
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 space-y-6">
+        <div class="bg-white rounded-xl shadow-md p-6">
+          <h3 class="text-lg font-semibold mb-3">Productos</h3>
+          <input
+            v-model="productSearch"
+            placeholder="Buscar producto..."
+            class="w-full border rounded-lg px-3 py-2 mb-3"
+          />
+          <div v-if="productsStore.loading" class="text-gray-500">Cargando...</div>
+          <div v-else class="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-80 overflow-y-auto">
+            <button
+              v-for="prod in filteredProducts"
+              :key="prod.id"
+              @click="addToCart(prod)"
+              :disabled="prod.stock === 0"
+              class="text-left p-3 border rounded-lg hover:bg-blue-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            >
+              <p class="font-medium text-sm">{{ prod.name }}</p>
+              <p class="text-xs text-gray-500">${{ Number(prod.price).toFixed(2) }}</p>
+              <p class="text-xs" :class="prod.stock <= 5 ? 'text-red-500' : 'text-gray-400'">Stock: {{ prod.stock }}</p>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-6">
+        <div class="bg-white rounded-xl shadow-md p-6">
+          <h3 class="text-lg font-semibold mb-3">Carrito</h3>
+          <div v-if="cart.length === 0" class="text-gray-400 text-sm">Carrito vacío</div>
+          <div v-else class="space-y-2 max-h-60 overflow-y-auto mb-3">
+            <div v-for="item in cart" :key="item.product_id" class="flex items-center justify-between text-sm border-b pb-2">
+              <div class="flex-1">
+                <p class="font-medium">{{ item.name }}</p>
+                <p class="text-gray-500">${{ Number(item.price).toFixed(2) }} c/u</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button @click="updateQuantity(item.product_id, item.quantity - 1)" class="w-6 h-6 rounded bg-gray-200">-</button>
+                <span class="w-6 text-center">{{ item.quantity }}</span>
+                <button @click="updateQuantity(item.product_id, item.quantity + 1)" class="w-6 h-6 rounded bg-gray-200">+</button>
+                <button @click="removeFromCart(item.product_id)" class="text-red-500 ml-2">✕</button>
+              </div>
+            </div>
+          </div>
+          <p class="text-lg font-bold text-right">Total: ${{ subtotal.toFixed(2) }}</p>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-md p-6 space-y-3">
+          <div>
+            <label class="block text-sm font-medium mb-1">Cliente</label>
+            <div class="relative">
+              <input
+                v-model="customerSearch"
+                @input="onCustomerSearch"
+                placeholder="Buscar cliente..."
+                class="w-full border rounded-lg px-3 py-2 text-sm"
+              />
+              <div
+                v-if="customersStore.searchResults.length > 0 && customerSearch.trim()"
+                class="absolute top-full left-0 right-0 bg-white border rounded-b-lg shadow-lg z-10"
+              >
+                <button
+                  v-for="c in customersStore.searchResults"
+                  :key="c.customer_id"
+                  @click="selectCustomer(c)"
+                  class="w-full text-left px-3 py-2 hover:bg-gray-100 text-sm"
+                >
+                  {{ c.nombre }}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium mb-1">Vendedor (ID)</label>
+            <input v-model.number="selectedUserId" type="number" min="1" placeholder="ID del usuario" class="w-full border rounded-lg px-3 py-2 text-sm" />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium mb-1">Método de pago</label>
+            <select v-model="paymentMethod" class="w-full border rounded-lg px-3 py-2 text-sm">
+              <option value="Efectivo">Efectivo</option>
+              <option value="Débito">Débito</option>
+              <option value="Transferencia">Transferencia</option>
+              <option value="Tarjeta de crédito">Tarjeta de crédito</option>
+              <option value="Cuenta corriente">Cuenta Corriente (Fiado)</option>
+            </select>
+          </div>
+
+          <button
+            @click="submitSale"
+            :disabled="cart.length === 0 || !selectedUserId || !selectedCustomerId"
+            class="w-full bg-green-600 text-white py-3 rounded-lg font-bold hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Cobrar ${{ subtotal.toFixed(2) }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>

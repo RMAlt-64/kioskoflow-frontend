@@ -1,0 +1,95 @@
+<script setup lang="ts">
+import { onMounted, ref } from 'vue'
+import { useProvidersStore } from '@/stores/useProvidersStore'
+
+const store = useProvidersStore()
+const showModal = ref(false)
+const editingId = ref<number | null>(null)
+const form = ref({ name: '', phone: '', direction: '' })
+
+onMounted(() => store.fetchAll())
+
+function openCreate() {
+  editingId.value = null
+  form.value = { name: '', phone: '', direction: '' }
+  showModal.value = true
+}
+
+function openEdit(prov: { id: number; name: string; phone: string | null; direction: string | null }) {
+  editingId.value = prov.id
+  form.value = { name: prov.name, phone: prov.phone || '', direction: prov.direction || '' }
+  showModal.value = true
+}
+
+async function save() {
+  const data = { ...form.value, phone: form.value.phone || null, direction: form.value.direction || null }
+  if (editingId.value) {
+    await store.update(editingId.value, data)
+  } else {
+    await store.create(data)
+  }
+  showModal.value = false
+}
+
+async function remove(id: number) {
+  if (confirm('¿Eliminar este proveedor?')) {
+    await store.remove(id)
+  }
+}
+</script>
+
+<template>
+  <div>
+    <div class="flex justify-end mb-4">
+      <button @click="openCreate" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+        + Nuevo Proveedor
+      </button>
+    </div>
+
+    <div v-if="store.loading" class="text-gray-500">Cargando...</div>
+
+    <div v-else class="bg-white rounded-xl shadow-md overflow-hidden">
+      <table class="w-full text-sm text-left">
+        <thead class="bg-gray-50 text-gray-500 uppercase">
+          <tr>
+            <th class="p-3">ID</th>
+            <th class="p-3">Nombre</th>
+            <th class="p-3">Teléfono</th>
+            <th class="p-3">Dirección</th>
+            <th class="p-3 text-right">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="prov in store.providers" :key="prov.id" class="border-t">
+            <td class="p-3">{{ prov.id }}</td>
+            <td class="p-3 font-medium">{{ prov.name }}</td>
+            <td class="p-3">{{ prov.phone || '-' }}</td>
+            <td class="p-3">{{ prov.direction || '-' }}</td>
+            <td class="p-3 text-right space-x-2">
+              <button @click="openEdit(prov)" class="text-blue-600 hover:underline text-sm">Editar</button>
+              <button @click="remove(prov.id)" class="text-red-600 hover:underline text-sm">Eliminar</button>
+            </td>
+          </tr>
+          <tr v-if="store.providers.length === 0">
+            <td colspan="5" class="p-6 text-center text-gray-400">No hay proveedores registrados.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div v-if="showModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50" @click.self="showModal = false">
+      <div class="bg-white rounded-xl p-6 w-full max-w-md shadow-2xl">
+        <h3 class="text-lg font-bold mb-4">{{ editingId ? 'Editar' : 'Nuevo' }} Proveedor</h3>
+        <div class="space-y-3">
+          <input v-model="form.name" placeholder="Nombre" class="w-full border rounded-lg px-3 py-2" />
+          <input v-model="form.phone" placeholder="Teléfono" class="w-full border rounded-lg px-3 py-2" />
+          <input v-model="form.direction" placeholder="Dirección" class="w-full border rounded-lg px-3 py-2" />
+        </div>
+        <div class="flex justify-end gap-2 mt-4">
+          <button @click="showModal = false" class="px-4 py-2 text-gray-600 hover:text-gray-800">Cancelar</button>
+          <button @click="save" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>

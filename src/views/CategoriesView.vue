@@ -1,0 +1,91 @@
+<script setup lang="ts">
+import { onMounted, ref } from 'vue'
+import { useCategoriesStore } from '@/stores/useCategoriesStore'
+
+const store = useCategoriesStore()
+const showModal = ref(false)
+const editingId = ref<number | null>(null)
+const formName = ref('')
+
+onMounted(() => store.fetchAll())
+
+function openCreate() {
+  editingId.value = null
+  formName.value = ''
+  showModal.value = true
+}
+
+function openEdit(cat: { id: number; name: string }) {
+  editingId.value = cat.id
+  formName.value = cat.name
+  showModal.value = true
+}
+
+async function save() {
+  if (editingId.value) {
+    await store.update(editingId.value, formName.value)
+  } else {
+    await store.create(formName.value)
+  }
+  showModal.value = false
+}
+
+async function remove(id: number) {
+  if (confirm('¿Eliminar esta categoría?')) {
+    await store.remove(id)
+  }
+}
+</script>
+
+<template>
+  <div>
+    <div class="flex justify-end mb-4">
+      <button @click="openCreate" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+        + Nueva Categoría
+      </button>
+    </div>
+
+    <div v-if="store.loading" class="text-gray-500">Cargando...</div>
+
+    <div v-else class="bg-white rounded-xl shadow-md overflow-hidden">
+      <table class="w-full text-sm text-left">
+        <thead class="bg-gray-50 text-gray-500 uppercase">
+          <tr>
+            <th class="p-3">ID</th>
+            <th class="p-3">Nombre</th>
+            <th class="p-3 text-right">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="cat in store.categories" :key="cat.id" class="border-t">
+            <td class="p-3">{{ cat.id }}</td>
+            <td class="p-3 font-medium">{{ cat.name }}</td>
+            <td class="p-3 text-right space-x-2">
+              <button @click="openEdit(cat)" class="text-blue-600 hover:underline text-sm">Editar</button>
+              <button @click="remove(cat.id)" class="text-red-600 hover:underline text-sm">Eliminar</button>
+            </td>
+          </tr>
+          <tr v-if="store.categories.length === 0">
+            <td colspan="3" class="p-6 text-center text-gray-400">No hay categorías registradas.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div v-if="showModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50" @click.self="showModal = false">
+      <div class="bg-white rounded-xl p-6 w-full max-w-md shadow-2xl">
+        <h3 class="text-lg font-bold mb-4">{{ editingId ? 'Editar' : 'Nueva' }} Categoría</h3>
+        <input
+          v-model="formName"
+          placeholder="Nombre de la categoría"
+          class="w-full border rounded-lg px-3 py-2 mb-4"
+          @keyup.enter="save"
+        />
+        <div class="flex justify-end gap-2">
+          <button @click="showModal = false" class="px-4 py-2 text-gray-600 hover:text-gray-800">Cancelar</button>
+          <button @click="save" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>

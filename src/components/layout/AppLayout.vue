@@ -1,0 +1,54 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useRoute, RouterView } from 'vue-router'
+
+const route = useRoute()
+
+const navigation = [
+  { name: 'Dashboard', path: '/', icon: '📊' },
+  { name: 'Productos', path: '/productos', icon: '📦' },
+  { name: 'Categorías', path: '/categorias', icon: '🏷️' },
+  { name: 'Proveedores', path: '/proveedores', icon: '🚚' },
+  { name: 'Clientes', path: '/clientes', icon: '👤' },
+  { name: 'Nueva Venta', path: '/ventas/nueva', icon: '🛒' },
+  { name: 'Historial Ventas', path: '/ventas/historial', icon: '📋' },
+  { name: 'Cuenta Corriente', path: '/cuenta-corriente', icon: '💰' },
+  { name: 'Usuarios', path: '/usuarios', icon: '🔑' },
+]
+
+const pageTitle = computed(() => {
+  const found = navigation.find(n => route.path === n.path)
+  return found?.name ?? 'KioskoFlow'
+})
+</script>
+
+<template>
+  <div class="flex h-screen bg-gray-100">
+    <aside class="w-64 bg-gray-900 text-white flex flex-col shrink-0">
+      <div class="p-5 border-b border-gray-700">
+        <h1 class="text-xl font-bold tracking-wide">🏪 KioskoFlow</h1>
+      </div>
+      <nav class="flex-1 overflow-y-auto p-3 space-y-1">
+        <router-link
+          v-for="item in navigation"
+          :key="item.path"
+          :to="item.path"
+          class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors"
+          :class="route.path === item.path ? 'bg-blue-600 text-white' : 'text-gray-300 hover:bg-gray-800 hover:text-white'"
+        >
+          <span>{{ item.icon }}</span>
+          <span>{{ item.name }}</span>
+        </router-link>
+      </nav>
+      <div class="p-4 border-t border-gray-700 text-xs text-gray-500">
+        KioskoFlow v1.0
+      </div>
+    </aside>
+    <main class="flex-1 overflow-y-auto p-6">
+      <div class="max-w-7xl mx-auto">
+        <h2 class="text-2xl font-bold text-gray-800 mb-6">{{ pageTitle }}</h2>
+        <RouterView />
+      </div>
+    </main>
+  </div>
+</template>
