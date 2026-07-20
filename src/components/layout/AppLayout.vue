@@ -1,8 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useRoute, RouterView } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/useAuthStore'
 
-const route = useRoute()
+
+const route = useRoute();    // para leer la ruta actual
+const router = useRouter();  // para navegar
+const authStore = useAuthStore();
+
 
 const navigation = [
   { name: 'Dashboard', path: '/', icon: '📊' },
@@ -19,7 +24,12 @@ const navigation = [
 const pageTitle = computed(() => {
   const found = navigation.find(n => route.path === n.path)
   return found?.name ?? 'KioskoFlow'
-})
+});
+
+function handleLogout() {
+  authStore.logout()
+  router.push('/login');
+}
 </script>
 
 <template>
@@ -40,6 +50,10 @@ const pageTitle = computed(() => {
           <span>{{ item.name }}</span>
         </router-link>
       </nav>
+      <button @click="handleLogout" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors text-gray-300 hover:bg-red-700 hover:text-white">
+        <span>🚪</span>
+        <span>Cerrar Sesión</span>
+      </button>
       <div class="p-4 border-t border-gray-700 text-xs text-gray-500">
         KioskoFlow v1.0
       </div>

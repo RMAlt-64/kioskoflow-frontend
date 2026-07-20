@@ -3,13 +3,11 @@ import { onMounted, ref, computed } from 'vue'
 import { useProductsStore } from '@/stores/useProductsStore'
 import { useCustomersStore } from '@/stores/useCustomersStore'
 import { useSalesStore } from '@/stores/useSalesStore'
-import { useUsersStore } from '@/stores/useUsersStore'
 import type { PaymentMethod } from '@/types'
 
 const productsStore = useProductsStore()
 const customersStore = useCustomersStore()
 const salesStore = useSalesStore()
-const usersStore = useUsersStore()
 
 const cart = ref<{ product_id: number; name: string; price: number; quantity: number; stock: number }[]>([])
 const customerSearch = ref('')
@@ -17,6 +15,7 @@ const selectedCustomerId = ref<number | null>(null)
 const selectedCustomerName = ref('')
 const paymentMethod = ref<PaymentMethod>('Efectivo')
 const selectedUserId = ref<number | null>(null)
+const selectedUserName = ref('')
 const successMessage = ref('')
 const errorMessage = ref('')
 const productSearch = ref('')
@@ -30,10 +29,7 @@ const filteredProducts = computed(() => {
 })
 
 onMounted(async () => {
-  await Promise.all([
-    productsStore.fetchAll(),
-    usersStore.create({ username: '', role: 'Empleado' }).catch(() => {}),
-  ])
+  await productsStore.fetchAll()
 })
 
 const subtotal = computed(() =>
@@ -83,14 +79,14 @@ async function submitSale() {
   successMessage.value = ''
   errorMessage.value = ''
 
-  if (!selectedCustomerId.value || !selectedUserId.value || cart.value.length === 0 || !paymentMethod.value) {
+  if (!selectedCustomerId.value || !selectedUserName.value || cart.value.length === 0 || !paymentMethod.value) {
     errorMessage.value = 'Completá todos los campos requeridos.'
     return
   }
 
   try {
     const result = await salesStore.create({
-      user_id: selectedUserId.value,
+      userName: selectedUserName.value,
       customer_id: selectedCustomerId.value,
       products: cart.value.map(item => ({ product_id: item.product_id, quantity: item.quantity })),
       payment_method: paymentMethod.value,
@@ -190,8 +186,9 @@ async function submitSale() {
           </div>
 
           <div>
-            <label class="block text-sm font-medium mb-1">Vendedor (ID)</label>
-            <input v-model.number="selectedUserId" type="number" min="1" placeholder="ID del usuario" class="w-full border rounded-lg px-3 py-2 text-sm" />
+            <label class="block text-sm font-medium mb-1">Vendedor Nombre</label>
+            <select v-model="selectedUserName" type="string" placeholder="Nombre del vendedor" class="w-full border rounded-lg px-3 py-2 text-sm">
+            </select>
           </div>
 
           <div>

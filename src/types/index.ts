@@ -95,7 +95,7 @@ export interface SaleHistoryItem {
 }
 
 export interface CreateSalePayload {
-  user_id: number
+  userName: string
   customer_id: number
   products: { product_id: number; quantity: number }[]
   payment_method: PaymentMethod

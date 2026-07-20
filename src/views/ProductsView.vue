@@ -61,8 +61,8 @@ const providerName = (id: number) => providersStore.providers.find(p => p.id ===
 
     <div v-if="productsStore.loading" class="text-gray-500">Cargando...</div>
 
-    <div v-else class="bg-white rounded-xl shadow-md overflow-hidden">
-      <table class="w-full text-sm text-left">
+    <div v-else class="bg-white rounded-xl shadow-md overflow-hidden flex">
+      <table class="text-sm text-left w-full">
         <thead class="bg-gray-50 text-gray-500 uppercase">
           <tr>
             <th class="p-3">ID</th>
@@ -71,7 +71,7 @@ const providerName = (id: number) => providersStore.providers.find(p => p.id ===
             <th class="p-3">Stock</th>
             <th class="p-3">Categoría</th>
             <th class="p-3">Proveedor</th>
-            <th class="p-3 text-right">Acciones</th>
+            <th class="p-3 text-center">Acciones</th>
           </tr>
         </thead>
         <tbody>
@@ -84,7 +84,7 @@ const providerName = (id: number) => providersStore.providers.find(p => p.id ===
             </td>
             <td class="p-3">{{ categoryName(prod.category_id) }}</td>
             <td class="p-3">{{ providerName(prod.provider_id) }}</td>
-            <td class="p-3 text-right space-x-2">
+            <td class="p-3 text-right space-x-4">
               <button @click="openEdit(prod)" class="text-blue-600 hover:underline text-sm">Editar</button>
               <button @click="remove(prod.id)" class="text-red-600 hover:underline text-sm">Eliminar</button>
             </td>
@@ -115,8 +115,8 @@ const providerName = (id: number) => providersStore.providers.find(p => p.id ===
           </select>
         </div>
         <div class="flex justify-end gap-2 mt-4">
-          <button @click="showModal = false" class="px-4 py-2 text-gray-600 hover:text-gray-800">Cancelar</button>
-          <button @click="save" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">Guardar</button>
+          <button @click="showModal = false" class="px-4 py-2 text-gray-600 hover:bg-red-600 hover:text-mauve-100 cursor-pointer">Cancelar</button>
+          <button @click="save" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 cursor-pointer">Guardar</button>
         </div>
       </div>
     </div>
