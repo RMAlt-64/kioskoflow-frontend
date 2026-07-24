@@ -1,11 +1,15 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { useCategoriesStore } from '@/stores/useCategoriesStore'
+import { onMounted, ref } from 'vue';
+import { useCategoriesStore } from '@/stores/useCategoriesStore';
+import ConfirmModal from '@/components/ConfirmModal.vue';
 
-const store = useCategoriesStore()
-const showModal = ref(false)
-const editingId = ref<number | null>(null)
-const formName = ref('')
+const store = useCategoriesStore();
+const showModal = ref(false);
+const editingId = ref<number | null>(null);
+const formName = ref('');
+
+const showDeleteConfirm = ref(false);
+const categoryToDelete = ref<number | null>(null);
 
 onMounted(() => store.fetchAll())
 
@@ -13,13 +17,13 @@ function openCreate() {
   editingId.value = null
   formName.value = ''
   showModal.value = true
-}
+};
 
 function openEdit(cat: { id: number; name: string }) {
   editingId.value = cat.id
   formName.value = cat.name
   showModal.value = true
-}
+};
 
 async function save() {
   if (editingId.value) {
@@ -28,13 +32,27 @@ async function save() {
     await store.create(formName.value)
   }
   showModal.value = false
-}
+};
 
 async function remove(id: number) {
-  if (confirm('¿Eliminar esta categoría?')) {
-    await store.remove(id)
+  categoryToDelete.value = id
+  showDeleteConfirm.value = true
+};
+
+async function confirmDelete() {
+  if (categoryToDelete.value) {
+    await store.remove(categoryToDelete.value)
+    
   }
-}
+  showDeleteConfirm.value = false
+  categoryToDelete.value = null
+};
+
+function cancelDelete() {
+  showDeleteConfirm.value = false
+  categoryToDelete.value = null
+};
+
 </script>
 
 <template>
@@ -87,5 +105,12 @@ async function remove(id: number) {
         </div>
       </div>
     </div>
+    <ConfirmModal
+      :show="showDeleteConfirm"
+      title="Eliminar Producto"
+      message="¿Estás seguro? Esta acción no se puede deshacer."
+      @confirm="confirmDelete"
+      @cancel="cancelDelete"
+    />
   </div>
 </template>

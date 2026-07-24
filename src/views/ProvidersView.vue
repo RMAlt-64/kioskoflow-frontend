@@ -1,11 +1,15 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { useProvidersStore } from '@/stores/useProvidersStore'
+import { onMounted, ref } from 'vue';
+import { useProvidersStore } from '@/stores/useProvidersStore';
+import ConfirmModal from '@/components/ConfirmModal.vue';
 
 const store = useProvidersStore()
 const showModal = ref(false)
 const editingId = ref<number | null>(null)
 const form = ref({ name: '', phone: '', direction: '' })
+
+const showDeleteConfirm = ref(false);
+const providerToDelete = ref<number | null>(null);
 
 onMounted(() => store.fetchAll())
 
@@ -32,10 +36,23 @@ async function save() {
 }
 
 async function remove(id: number) {
-  if (confirm('¿Eliminar este proveedor?')) {
-    await store.remove(id)
+  providerToDelete.value = id
+  showDeleteConfirm.value = true
+};
+
+async function confirmDelete() {
+  if (providerToDelete.value) {
+    await store.remove(providerToDelete.value)
   }
-}
+  showDeleteConfirm.value = false
+  providerToDelete.value = null
+};
+
+function cancelDelete() {
+  showDeleteConfirm.value = false
+  providerToDelete.value = null
+};
+
 </script>
 
 <template>
@@ -91,5 +108,12 @@ async function remove(id: number) {
         </div>
       </div>
     </div>
+    <ConfirmModal
+      :show="showDeleteConfirm"
+      title="Eliminar Producto"
+      message="¿Estás seguro? Esta acción no se puede deshacer."
+      @confirm="confirmDelete"
+      @cancel="cancelDelete"
+    />
   </div>
 </template>

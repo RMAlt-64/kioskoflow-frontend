@@ -1,16 +1,22 @@
 <script setup lang="ts">
-import { onMounted, ref, computed } from 'vue'
-import { useProductsStore } from '@/stores/useProductsStore'
-import { useCategoriesStore } from '@/stores/useCategoriesStore'
-import { useProvidersStore } from '@/stores/useProvidersStore'
+import { onMounted, ref, computed } from 'vue';
+import { useProductsStore } from '@/stores/useProductsStore';
+import { useCategoriesStore } from '@/stores/useCategoriesStore';
+import { useProvidersStore } from '@/stores/useProvidersStore';
+import ConfirmModal from '@/components/ConfirmModal.vue';
 
-const productsStore = useProductsStore()
-const categoriesStore = useCategoriesStore()
-const providersStore = useProvidersStore()
+const productsStore = useProductsStore();
+const categoriesStore = useCategoriesStore();
+const providersStore = useProvidersStore();
 
-const showModal = ref(false)
-const editingId = ref<number | null>(null)
-const form = ref({ name: '', price: 0, stock: 0, category_id: 0, provider_id: 0 })
+const showDeleteConfirm = ref(false);
+const productToDelete = ref<number | null>(null);
+
+const showModal = ref(false);
+const editingId = ref<number | null>(null);
+const form = ref({ name: '', price: 0, stock: 0, category_id: 0, provider_id: 0 });
+
+const formError = ref('');
 
 onMounted(async () => {
   await Promise.all([
@@ -33,6 +39,23 @@ function openEdit(prod: { id: number; name: string; price: number; stock: number
 }
 
 async function save() {
+  formError.value = ''
+  if (!form.value.name.trim()) {
+    formError.value = 'El nombre es obligatorio'
+    return
+  }
+  if (form.value.price <= 0) {
+    formError.value = 'El precio debe ser mayor a 0'
+    return
+  }
+  if (form.value.category_id === 0) {
+    formError.value = 'Seleccioná una categoría'
+    return
+  }
+  if (form.value.provider_id === 0) {
+    formError.value = 'Seleccioná un proveedor'
+    return
+  }
   if (editingId.value) {
     await productsStore.update(editingId.value, form.value)
   } else {
@@ -42,9 +65,21 @@ async function save() {
 }
 
 async function remove(id: number) {
-  if (confirm('¿Eliminar este producto?')) {
-    await productsStore.remove(id)
+  productToDelete.value = id
+  showDeleteConfirm.value = true
+};
+
+async function confirmDelete() {
+  if (productToDelete.value) {
+    await productsStore.remove(productToDelete.value)
   }
+  showDeleteConfirm.value = false
+  productToDelete.value = null
+}
+
+function cancelDelete() {
+  showDeleteConfirm.value = false
+  productToDelete.value = null
 }
 
 const categoryName = (id: number) => categoriesStore.categories.find(c => c.id === id)?.name ?? '-'
@@ -113,12 +148,21 @@ const providerName = (id: number) => providersStore.providers.find(p => p.id ===
             <option :value="0" disabled>Seleccionar proveedor</option>
             <option v-for="prov in providersStore.providers" :key="prov.id" :value="prov.id">{{ prov.name }}</option>
           </select>
+          <p v-if="formError" class="text-red-500 text-sm mb-2">{{ formError }}</p>
         </div>
+        
         <div class="flex justify-end gap-2 mt-4">
           <button @click="showModal = false" class="px-4 py-2 text-gray-600 hover:bg-red-600 hover:text-mauve-100 cursor-pointer">Cancelar</button>
           <button @click="save" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 cursor-pointer">Guardar</button>
         </div>
       </div>
     </div>
+    <ConfirmModal
+      :show="showDeleteConfirm"
+      title="Eliminar Producto"
+      message="¿Estás seguro? Esta acción no se puede deshacer."
+      @confirm="confirmDelete"
+      @cancel="cancelDelete"
+    />
   </div>
 </template>

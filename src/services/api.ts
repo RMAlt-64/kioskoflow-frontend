@@ -10,10 +10,17 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     },
     ...options,
   })
+  
+  if (res.status === 401) {
+    localStorage.removeItem('token')
+    window.location.href = '/login'
+    throw new Error('Sesión expirada')
+  }
   if (!res.ok) {
     const body = await res.json().catch(() => ({}))
     throw new Error(body.message || `Error ${res.status}`)
   }
+  
   return res.json() as Promise<T>
 }
 
