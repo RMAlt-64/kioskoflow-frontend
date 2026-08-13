@@ -4,21 +4,20 @@ import { useProductsStore } from '@/stores/useProductsStore'
 import { useCustomersStore } from '@/stores/useCustomersStore'
 import { useSalesStore } from '@/stores/useSalesStore'
 import type { PaymentMethod } from '@/types'
+import { useAuthStore } from '@/stores/useAuthStore'
 
 const productsStore = useProductsStore()
 const customersStore = useCustomersStore()
 const salesStore = useSalesStore()
+const authStore = useAuthStore()
 
 const cart = ref<{ product_id: number; name: string; price: number; quantity: number; stock: number }[]>([])
-const customerSearch = ref('')
-const selectedCustomerId = ref<number | null>(null)
-const selectedCustomerName = ref('')
-const paymentMethod = ref<PaymentMethod>('Efectivo')
-const selectedUserId = ref<number | null>(null)
-const selectedUserName = ref('')
-const successMessage = ref('')
-const errorMessage = ref('')
-const productSearch = ref('')
+const customerSearch = ref('');
+const selectedCustomer = ref<{ customer_id: number; nombre: string; permite_credito:boolean } | null>(null);
+const paymentMethod = ref<PaymentMethod>('Efectivo');
+const successMessage = ref('');
+const errorMessage = ref('');
+const productSearch = ref('');
 
 const filteredProducts = computed(() => {
   const q = productSearch.value.toLowerCase().trim()
@@ -35,6 +34,7 @@ onMounted(async () => {
 const subtotal = computed(() =>
   cart.value.reduce((sum, item) => sum + item.price * item.quantity, 0)
 )
+const permiteCredito = computed(() => selectedCustomer.value?.permite_credito ?? false)
 
 function addToCart(product: { id: number; name: string; price: number; stock: number }) {
   const existing = cart.value.find(item => item.product_id === product.id)
@@ -68,33 +68,33 @@ function onCustomerSearch() {
   }, 300)
 }
 
-function selectCustomer(c: { customer_id: number; nombre: string }) {
-  selectedCustomerId.value = c.customer_id
-  selectedCustomerName.value = c.nombre
-  customerSearch.value = c.nombre
-  customersStore.searchResults = []
+function selectCustomer(c: { customer_id: number; nombre: string; permite_credito:boolean }) {
+  selectedCustomer.value = c;
+  customerSearch.value = c.nombre;
+  customersStore.searchResults = [];
 }
 
-async function submitSale() {
-  successMessage.value = ''
-  errorMessage.value = ''
 
-  if (!selectedCustomerId.value || !selectedUserName.value || cart.value.length === 0 || !paymentMethod.value) {
+async function submitSale() {
+  successMessage.value = '';
+  errorMessage.value = '';
+  const currentUser = authStore.user
+
+  if (!selectedCustomer.value || !currentUser?.id || cart.value.length === 0 || !paymentMethod.value) {
     errorMessage.value = 'Completá todos los campos requeridos.'
     return
   }
 
   try {
     const result = await salesStore.create({
-      userName: selectedUserName.value,
-      customer_id: selectedCustomerId.value,
+      user_id: currentUser.id,
+      customer_id: selectedCustomer.value?.customer_id,
       products: cart.value.map(item => ({ product_id: item.product_id, quantity: item.quantity })),
       payment_method: paymentMethod.value,
     })
     successMessage.value = `Venta #${result.sale_id} realizada por $${Number(result.total).toFixed(2)}`
     cart.value = []
-    selectedCustomerId.value = null
-    selectedCustomerName.value = ''
+    selectedCustomer.value = null
     customerSearch.value = ''
     await productsStore.fetchAll()
   } catch (e: any) {
@@ -159,7 +159,13 @@ async function submitSale() {
           <p class="text-lg font-bold text-right">Total: ${{ subtotal.toFixed(2) }}</p>
         </div>
 
-        <div class="bg-white rounded-xl shadow-md p-6 space-y-3">
+        <div class="bg-white rounded-xl shadow-md p-4 space-y-4">
+          <button
+                @click="selectCustomer({ customer_id: 1, nombre: 'Consumidor Final', permite_credito: false })"
+                class="w-full text-left px-3 py-2 mb-2 text-sky-700 bg-amber-400 rounded-lg hover:bg-sky-700 hover:text-amber-400 text-sm"
+              >
+                Consumidor Final
+            </button>
           <div>
             <label class="block text-sm font-medium mb-1">Cliente</label>
             <div class="relative">
@@ -176,7 +182,7 @@ async function submitSale() {
                 <button
                   v-for="c in customersStore.searchResults"
                   :key="c.customer_id"
-                  @click="selectCustomer(c)"
+                  @click="selectCustomer(c)"                                                                                                                                                                 
                   class="w-full text-left px-3 py-2 hover:bg-gray-100 text-sm"
                 >
                   {{ c.nombre }}
@@ -186,9 +192,10 @@ async function submitSale() {
           </div>
 
           <div>
-            <label class="block text-sm font-medium mb-1">Vendedor Nombre</label>
-            <select v-model="selectedUserName" type="string" placeholder="Nombre del vendedor" class="w-full border rounded-lg px-3 py-2 text-sm">
-            </select>
+            <label class="block text-sm font-medium mb-1" >Vendedor</label>
+            <div class="w-full border rounded-lg px-3 py-2 text-sm bg-gray-100 text-gray-700">
+              {{ authStore.user?.username || 'Desconocido' }}
+            </div>
           </div>
 
           <div>
@@ -198,13 +205,13 @@ async function submitSale() {
               <option value="Débito">Débito</option>
               <option value="Transferencia">Transferencia</option>
               <option value="Tarjeta de crédito">Tarjeta de crédito</option>
-              <option value="Cuenta corriente">Cuenta Corriente (Fiado)</option>
+              <option value="Cuenta corriente":disabled="!permiteCredito">Cuenta Corriente (Fiado)</option>
             </select>
           </div>
 
           <button
             @click="submitSale"
-            :disabled="cart.length === 0 || !selectedUserId || !selectedCustomerId"
+            :disabled="cart.length === 0 || !selectedCustomer"
             class="w-full bg-green-600 text-white py-3 rounded-lg font-bold hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Cobrar ${{ subtotal.toFixed(2) }}

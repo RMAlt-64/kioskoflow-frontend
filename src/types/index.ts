@@ -83,6 +83,7 @@ export interface SaleHistoryItem {
   fecha: string
   total: number
   metodo_pago: string
+  status: 'completada' | 'anulada'
   vendedor: string
   cliente: string
   productos_vendidos: {
@@ -95,7 +96,7 @@ export interface SaleHistoryItem {
 }
 
 export interface CreateSalePayload {
-  userName: string
+  user_id: number
   customer_id: number
   products: { product_id: number; quantity: number }[]
   payment_method: PaymentMethod

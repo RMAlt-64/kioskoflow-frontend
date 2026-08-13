@@ -20,5 +20,11 @@ export const useSalesStore = defineStore('sales', () => {
     return salesService.create(data)
   }
 
-  return { history, loading, fetchHistory, create }
+  async function anular(id: number) {
+    await salesService.anular(id)
+    const sale = history.value.find(s => s.venta_id === id)
+    if (sale) sale.status = 'anulada'
+  }
+
+  return { history, loading, fetchHistory, create, anular }
 })

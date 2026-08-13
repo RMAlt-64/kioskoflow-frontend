@@ -3,6 +3,7 @@ defineProps<{
   show: boolean
   title: string
   message: string
+  confirmText?: string
 }>()
 
 const emit = defineEmits<{
@@ -18,7 +19,7 @@ const emit = defineEmits<{
       <p class="text-gray-600 mb-6">{{ message }}</p>
       <div class="flex justify-end gap-2">
         <button @click="emit('cancel')" class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg">Cancelar</button>
-        <button @click="emit('confirm')" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700">Eliminar</button>
+        <button @click="emit('confirm')" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700">{{ confirmText || 'Eliminar' }}</button>
       </div>
     </div>
   </div>
