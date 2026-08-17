@@ -1,11 +1,13 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { salesService } from '@/services/sales'
-import type { CreateSalePayload, SaleHistoryItem } from '@/types'
+import type { CreateSalePayload, SaleHistoryItem, DashboardStats } from '@/types'
 
 export const useSalesStore = defineStore('sales', () => {
-  const history = ref<SaleHistoryItem[]>([])
-  const loading = ref(false)
+  const history = ref<SaleHistoryItem[]>([]);
+  const loading = ref(false);
+  const stats = ref<DashboardStats | null>(null);
+  
 
   async function fetchHistory() {
     loading.value = true
@@ -25,6 +27,15 @@ export const useSalesStore = defineStore('sales', () => {
     const sale = history.value.find(s => s.venta_id === id)
     if (sale) sale.status = 'anulada'
   }
-
-  return { history, loading, fetchHistory, create, anular }
+  
+  async function fetchStats() {
+    loading.value = true
+    try {
+      stats.value = await salesService.getStats()
+    } finally {
+      loading.value = false
+    }
+  }
+  
+  return { history, loading, fetchHistory, create, anular, stats, fetchStats }
 })

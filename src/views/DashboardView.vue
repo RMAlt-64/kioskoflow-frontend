@@ -16,18 +16,16 @@ onMounted(async () => {
     categoriesStore.fetchAll(),
     providersStore.fetchAll(),
     salesStore.fetchHistory(),
+    salesStore.fetchStats()
   ])
 })
 
-const totalVentas = computed(() =>
-  salesStore.history.reduce((sum, s) => sum + Number(s.total), 0)
-)
 
 const cards = computed(() => [
   { label: 'Productos', value: productsStore.products.length, color: 'bg-blue-500', icon: '📦' },
   { label: 'Categorías', value: categoriesStore.categories.length, color: 'bg-green-500', icon: '🏷️' },
   { label: 'Proveedores', value: providersStore.providers.length, color: 'bg-purple-500', icon: '🚚' },
-  { label: 'Ventas Totales', value: `$${totalVentas.value.toFixed(2)}`, color: 'bg-orange-500', icon: '💰' },
+  { label: 'Ventas de hoy', value: salesStore.stats?.ventasDelDia ?? 0, color: 'bg-orange-500', icon: '💰' },
 ])
 </script>
 
@@ -47,7 +45,32 @@ const cards = computed(() => [
         </div>
       </div>
     </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+      <!-- Stock bajo -->
+      <div v-if="salesStore.stats?.productosStockBajo.length" class="bg-white rounded-xl shadow-md p-6">
+        <h3 class="text-lg font-semibold mb-3">Stock bajo</h3>
+        <ul>
+          <li v-for="p in salesStore.stats.productosStockBajo" :key="p.id" 
+              class="flex justify-between py-1 border-b">
+            <span>{{ p.name }}</span>
+            <span class="text-red-500 font-bold">{{ p.stock }} u.</span>
+          </li>
+        </ul>
+      </div>
+    
 
+      <!-- Deudores -->
+      <div v-if="salesStore.stats?.clientesConDeuda.length" class="bg-white rounded-xl shadow-md p-6">
+        <h3 class="text-lg font-semibold mb-3">Clientes con deuda</h3>
+        <ul>
+          <li v-for="c in salesStore.stats.clientesConDeuda" :key="c.id"
+              class="flex justify-between py-1 border-b">
+            <span>{{ c.name }}</span>
+            <span class="text-orange-500 font-bold">${{ c.saldo.toFixed(2) }}</span>
+          </li>
+        </ul>
+      </div>
+    </div>
     <div class="bg-white rounded-xl shadow-md p-6">
       <h3 class="text-lg font-semibold text-gray-800 mb-4">Últimas Ventas</h3>
       <div v-if="salesStore.loading" class="text-gray-500">Cargando...</div>

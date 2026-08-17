@@ -101,3 +101,9 @@ export interface CreateSalePayload {
   products: { product_id: number; quantity: number }[]
   payment_method: PaymentMethod
 }
+
+export interface DashboardStats {
+  ventasDelDia: number
+  productosStockBajo: {id: number, name: string, stock: number}[]
+  clientesConDeuda: {id: number, name: string, saldo: number}[]
+}

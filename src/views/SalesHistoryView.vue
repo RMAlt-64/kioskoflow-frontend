@@ -10,16 +10,20 @@ const saleToAnull = ref<number | null>(null);
 const anulling = ref(false);
 const startDate = ref<string | null>(null);
 const filterMethod = ref<string | null>(null);
+const endDate = ref<string | null>(null);
 
 onMounted(() => store.fetchHistory())
 
 const filteredSales = computed(() => {
   return store.history.filter(sale => {
-    const saleDate = new Date(sale.fecha)
-    const fechaInicio = startDate.value ? new Date(startDate.value) : null
+    const d = new Date(sale.fecha)
+    const saleDay = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+
     const methodMatch = filterMethod.value ? sale.metodo_pago === filterMethod.value : true
-    const dateMatch = startDate.value ? saleDate >= new Date(startDate.value) : true
-    return methodMatch && dateMatch
+    const dateFromOk = !startDate.value || saleDay >= startDate.value
+    const dateToOk = !endDate.value || saleDay <= endDate.value
+
+    return methodMatch && dateFromOk && dateToOk
   })
 })
 
@@ -45,6 +49,12 @@ async function doAnular() {
     anulling.value = false
   }
 }
+
+function clearFilters() {
+  startDate.value = null
+  endDate.value = null
+  filterMethod.value = null
+}
 </script>
 
 <template>
@@ -56,6 +66,26 @@ async function doAnular() {
     </div>
 
     <div v-else class="space-y-4">
+      <div class="flex flex-wrap items-center gap-2 mb-4">
+        <label class="text-sm">Desde</label>
+        <input type="date" v-model="startDate" class="border rounded-lg px-3 py-2" />
+        <label class="text-sm">Hasta</label>
+        <input type="date" v-model="endDate" class="border rounded-lg px-3 py-2" />
+       
+        <select name="" id="" v-model="filterMethod" class="ml-2 border rounded-lg px-3 py-2" :placeholder="'Todos los métodos de pago'">
+          <option value="">Todos los métodos de pago</option>
+          <option value="Efectivo">Efectivo</option>
+          <option value="Débito">Débito</option>
+          <option value="Tarjeta de crédito">Tarjeta de crédito</option>
+          <option value="Transferencia">Transferencia</option>
+          <option value="Cuenta corriente">Cuenta corriente</option>
+        </select>
+        <button @click="clearFilters" class="ml-2 px-3 py-2 bg-blue-500 rounded-lg hover:bg-blue-900 text-white text-sm">
+          Limpiar filtros
+        </button>
+
+        <p v-if="filteredSales.length === 0 && store.history.length > 0">No hay ventas que coincidan con los filtros</p>
+      </div>
       <div v-for="sale in filteredSales" :key="sale.venta_id" class="bg-white rounded-xl shadow-md overflow-hidden">
         <button
           @click="toggleDetails(sale.venta_id)"
