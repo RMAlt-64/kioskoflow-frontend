@@ -18,6 +18,7 @@ const paymentMethod = ref<PaymentMethod>('Efectivo');
 const successMessage = ref('');
 const errorMessage = ref('');
 const productSearch = ref('');
+const isSubmitting = ref(false);
 
 const filteredProducts = computed(() => {
   const q = productSearch.value.toLowerCase().trim()
@@ -74,7 +75,6 @@ function selectCustomer(c: { customer_id: number; nombre: string; permite_credit
   customersStore.searchResults = [];
 }
 
-
 async function submitSale() {
   successMessage.value = '';
   errorMessage.value = '';
@@ -84,7 +84,8 @@ async function submitSale() {
     errorMessage.value = 'Completá todos los campos requeridos.'
     return
   }
-
+  if (isSubmitting.value) return
+  isSubmitting.value = true
   try {
     const result = await salesStore.create({
       user_id: currentUser.id,
@@ -99,7 +100,9 @@ async function submitSale() {
     await productsStore.fetchAll()
   } catch (e: any) {
     errorMessage.value = e.message || 'Error al procesar la venta'
-  }
+  } finally {
+    isSubmitting.value = false
+  };
 }
 </script>
 
@@ -121,7 +124,9 @@ async function submitSale() {
             placeholder="Buscar producto..."
             class="w-full border rounded-lg px-3 py-2 mb-3"
           />
-          <div v-if="productsStore.loading" class="text-gray-500">Cargando...</div>
+          <div v-if="productsStore.loading" class="flex justify-center py-12">
+            <div class="animate-spin w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full"></div>
+          </div>
           <div v-else class="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-80 overflow-y-auto">
             <button
               v-for="prod in filteredProducts"
@@ -211,7 +216,7 @@ async function submitSale() {
 
           <button
             @click="submitSale"
-            :disabled="cart.length === 0 || !selectedCustomer"
+            :disabled="cart.length === 0 || !selectedCustomer || !paymentMethod || isSubmitting"
             class="w-full bg-green-600 text-white py-3 rounded-lg font-bold hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Cobrar ${{ subtotal.toFixed(2) }}

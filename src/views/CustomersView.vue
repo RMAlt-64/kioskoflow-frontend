@@ -3,9 +3,10 @@ import { ref } from 'vue'
 import { useCustomersStore } from '@/stores/useCustomersStore'
 
 const store = useCustomersStore()
-const searchTerm = ref('')
-const showCreate = ref(false)
-const createForm = ref({ name: '', lastName: '', phone: '', DNI: '', creditMax: 0, allow_credit: false })
+const searchTerm = ref('');
+const showCreate = ref(false);
+const createForm = ref({ name: '', lastName: '', phone: '', DNI: '', creditMax: 0, allow_credit: false });
+const isSubmitting = ref(false);
 
 let searchTimer: ReturnType<typeof setTimeout>
 
@@ -24,9 +25,18 @@ function selectCustomer(c: { customer_id: number; nombre: string; dni: string })
 }
 
 async function createCustomer() {
-  await store.create(createForm.value)
-  showCreate.value = false
-  createForm.value = { name: '', lastName: '', phone: '', DNI: '', creditMax: 0, allow_credit: false }
+  if (isSubmitting.value) return;
+  isSubmitting.value = true
+  try{
+    await store.create(createForm.value)
+    showCreate.value = false
+    createForm.value = { name: '', lastName: '', phone: '', DNI: '', creditMax: 0, allow_credit: false }
+  } catch (error) {
+    console.error(error)
+  } finally {
+    isSubmitting.value = false
+  };
+  
 }
 </script>
 
@@ -85,8 +95,8 @@ async function createCustomer() {
           </div>
         </div>
         <div class="flex justify-end gap-2 mt-4">
-          <button @click="showCreate = false" class="px-4 py-2 text-gray-600 hover:text-gray-800">Cancelar</button>
-          <button @click="createCustomer" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">Guardar</button>
+          <button @click="showCreate = false" class="px-4 py-2 hover:text-white hover:bg-red-700 rounded-lg">Cancelar</button>
+          <button @click="createCustomer" :disabled="isSubmitting" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">Guardar</button>
         </div>
       </div>
     </div>

@@ -11,7 +11,10 @@ const formName = ref('');
 const showDeleteConfirm = ref(false);
 const categoryToDelete = ref<number | null>(null);
 
-onMounted(() => store.fetchAll())
+const isSubmitting = ref(false);
+
+onMounted(() => store.fetchAll());
+
 
 function openCreate() {
   editingId.value = null
@@ -26,12 +29,20 @@ function openEdit(cat: { id: number; name: string }) {
 };
 
 async function save() {
-  if (editingId.value) {
-    await store.update(editingId.value, formName.value)
-  } else {
-    await store.create(formName.value)
+  if (isSubmitting.value) return;
+  isSubmitting.value = true;
+  try{
+    if (editingId.value) {
+      await store.update(editingId.value, formName.value)
+    } else {
+      await store.create(formName.value)
+    }
+    showModal.value = false;
+  } catch (error) {
+    console.error(error);
+  } finally {
+    isSubmitting.value = false;
   }
-  showModal.value = false
 };
 
 async function remove(id: number) {
@@ -63,7 +74,9 @@ function cancelDelete() {
       </button>
     </div>
 
-    <div v-if="store.loading" class="text-gray-500">Cargando...</div>
+    <div v-if="store.loading" class="flex justify-center py-12">
+      <div class="animate-spin w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full"></div>
+    </div>
 
     <div v-else class="bg-white rounded-xl shadow-md overflow-hidden">
       <table class="w-full text-sm text-left">
@@ -100,8 +113,8 @@ function cancelDelete() {
           @keyup.enter="save"
         />
         <div class="flex justify-end gap-2">
-          <button @click="showModal = false" class="px-4 py-2 text-gray-600 hover:text-gray-800">Cancelar</button>
-          <button @click="save" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">Guardar</button>
+          <button @click="showModal = false" class="px-4 py-2 text-gray-600 hover:text-white hover:bg-red-700 rounded-lg">Cancelar</button>
+          <button @click="save" :disabled="isSubmitting" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">Guardar</button>
         </div>
       </div>
     </div>

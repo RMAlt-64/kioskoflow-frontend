@@ -10,6 +10,7 @@ const form = ref({ name: '', phone: '', direction: '' })
 
 const showDeleteConfirm = ref(false);
 const providerToDelete = ref<number | null>(null);
+const isSubmitting = ref(false);
 
 onMounted(() => store.fetchAll())
 
@@ -26,13 +27,21 @@ function openEdit(prov: { id: number; name: string; phone: string | null; direct
 }
 
 async function save() {
-  const data = { ...form.value, phone: form.value.phone || null, direction: form.value.direction || null }
-  if (editingId.value) {
+  const data = { ...form.value, phone: form.value.phone || null, direction: form.value.direction || null };
+  if (isSubmitting.value) return;
+  isSubmitting.value = true;
+  try{
+    if (editingId.value) {
     await store.update(editingId.value, data)
   } else {
     await store.create(data)
   }
   showModal.value = false
+  } catch (error) {
+    console.error(error);
+  } finally {
+    isSubmitting.value = false;
+  };
 }
 
 async function remove(id: number) {
@@ -63,7 +72,9 @@ function cancelDelete() {
       </button>
     </div>
 
-    <div v-if="store.loading" class="text-gray-500">Cargando...</div>
+    <div v-if="store.loading" class="flex justify-center py-12">
+      <div class="animate-spin w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full"></div>
+    </div>
 
     <div v-else class="bg-white rounded-xl shadow-md overflow-hidden">
       <table class="w-full text-sm text-left">
@@ -103,8 +114,8 @@ function cancelDelete() {
           <input v-model="form.direction" placeholder="Dirección" class="w-full border rounded-lg px-3 py-2" />
         </div>
         <div class="flex justify-end gap-2 mt-4">
-          <button @click="showModal = false" class="px-4 py-2 text-gray-600 hover:text-gray-800">Cancelar</button>
-          <button @click="save" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">Guardar</button>
+          <button @click="showModal = false" class="px-4 py-2 hover:text-white hover:bg-red-700 rounded-lg">Cancelar</button>
+          <button @click="save" :disabled="isSubmitting" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">Guardar</button>
         </div>
       </div>
     </div>

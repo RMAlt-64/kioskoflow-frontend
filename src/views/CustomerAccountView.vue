@@ -6,12 +6,13 @@ import { useCustomerAccountStore } from '@/stores/useCustomerAccountStore'
 const customersStore = useCustomersStore()
 const accountStore = useCustomerAccountStore()
 
-const searchTerm = ref('')
-const selectedCustomerId = ref<number | null>(null)
-const selectedCustomerName = ref('')
-const paymentAmount = ref(0)
-const paymentDesc = ref('')
-const message = ref('')
+const searchTerm = ref('');
+const selectedCustomerId = ref<number | null>(null);
+const selectedCustomerName = ref('');
+const paymentAmount = ref(0);
+const paymentDesc = ref('');
+const message = ref('');
+const isSubmitting = ref(false);
 
 let searchTimer: ReturnType<typeof setTimeout>
 function onSearch() {
@@ -34,6 +35,8 @@ function selectCustomer(c: { customer_id: number; nombre: string }) {
 
 async function registerPayment() {
   if (!selectedCustomerId.value || paymentAmount.value <= 0) return
+  if (isSubmitting.value) return;
+  isSubmitting.value = true;
   try {
     const res = await accountStore.registerPayment({
       customer_id: selectedCustomerId.value,
@@ -45,7 +48,9 @@ async function registerPayment() {
     paymentDesc.value = ''
   } catch (e: any) {
     message.value = e.message || 'Error al registrar pago'
-  }
+  } finally {
+    isSubmitting.value = false;
+  };
 }
 </script>
 
@@ -121,7 +126,7 @@ async function registerPayment() {
         />
         <button
           @click="registerPayment"
-          :disabled="paymentAmount <= 0"
+          :disabled="paymentAmount <= 0 || isSubmitting"
           class="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 disabled:opacity-50"
         >
           Registrar Pago

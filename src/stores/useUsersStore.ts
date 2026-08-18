@@ -11,7 +11,17 @@ export const useUsersStore = defineStore('users', () => {
     const user = await usersService.create(data)
     users.value.push(user)
     return user
-  }
+  };
+  
+  async function fetchUsers() {
+    loading.value = true
+    try {
+      users.value = await usersService.getAll()
+    } finally {
+      loading.value = false
+    }
+  };
+  
+  return { users, loading, create, fetchUsers }
 
-  return { users, loading, create }
-})
+});

@@ -9,22 +9,30 @@ const router = useRouter();  // para navegar
 const authStore = useAuthStore();
 
 
-const navigation = [
-  { name: 'Dashboard', path: '/', icon: '📊' },
-  { name: 'Productos', path: '/productos', icon: '📦' },
-  { name: 'Categorías', path: '/categorias', icon: '🏷️' },
-  { name: 'Proveedores', path: '/proveedores', icon: '🚚' },
-  { name: 'Clientes', path: '/clientes', icon: '👤' },
-  { name: 'Nueva Venta', path: '/ventas/nueva', icon: '🛒' },
-  { name: 'Historial Ventas', path: '/ventas/historial', icon: '📋' },
-  { name: 'Cuenta Corriente', path: '/cuenta-corriente', icon: '💰' },
-  { name: 'Usuarios', path: '/usuarios', icon: '🔑' },
-]
+const navigation = computed(() => {
+  const items = [
+    { name: 'Dashboard', path: '/', icon: '📊' },
+    { name: 'Productos', path: '/productos', icon: '📦' },
+    { name: 'Categorías', path: '/categorias', icon: '🏷️' },
+    { name: 'Proveedores', path: '/proveedores', icon: '🚚' },
+    { name: 'Clientes', path: '/clientes', icon: '👤' },
+    { name: 'Nueva Venta', path: '/ventas/nueva', icon: '🛒' },
+    { name: 'Historial Ventas', path: '/ventas/historial', icon: '📋' },
+    { name: 'Cuenta Corriente', path: '/cuenta-corriente', icon: '💰' },
+  ]
+
+  // Solo agregar "Usuarios" si es admin
+  if (authStore.user?.role === 'Administrador') {
+    items.push({ name: 'Usuarios', path: '/usuarios', icon: '🔑' })
+  }
+
+  return items
+})
 
 const pageTitle = computed(() => {
-  const found = navigation.find(n => route.path === n.path)
-  return found?.name ?? 'KioskoFlow'
-});
+  const currentItem = navigation.value.find(item => item.path === route.path)
+  return currentItem ? currentItem.name : 'Dashboard'
+})
 
 function handleLogout() {
   authStore.logout()

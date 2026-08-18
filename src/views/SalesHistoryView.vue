@@ -59,7 +59,9 @@ function clearFilters() {
 
 <template>
   <div>
-    <div v-if="store.loading" class="text-gray-500">Cargando...</div>
+    <div v-if="store.loading" class="flex justify-center py-12">
+      <div class="animate-spin w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full"></div>
+    </div>
 
     <div v-else-if="store.history.length === 0" class="bg-white rounded-xl shadow-md p-8 text-center text-gray-400">
       No hay ventas registradas.

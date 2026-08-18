@@ -73,7 +73,9 @@ const cards = computed(() => [
     </div>
     <div class="bg-white rounded-xl shadow-md p-6">
       <h3 class="text-lg font-semibold text-gray-800 mb-4">Últimas Ventas</h3>
-      <div v-if="salesStore.loading" class="text-gray-500">Cargando...</div>
+      <div v-if="salesStore.loading" class="flex justify-center py-12">
+        <div class="animate-spin w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full"></div>
+      </div>
       <div v-else-if="salesStore.history.length === 0" class="text-gray-400">Sin ventas registradas.</div>
       <table v-else class="w-full text-sm text-left">
         <thead class="text-gray-500 uppercase border-b">

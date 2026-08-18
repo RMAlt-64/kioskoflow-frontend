@@ -15,6 +15,7 @@ const productToDelete = ref<number | null>(null);
 const showModal = ref(false);
 const editingId = ref<number | null>(null);
 const form = ref({ name: '', price: 0, stock: 0, category_id: 0, provider_id: 0 });
+const isSubmitting = ref(false);
 
 const formError = ref('');
 
@@ -40,29 +41,39 @@ function openEdit(prod: { id: number; name: string; price: number; stock: number
 
 async function save() {
   formError.value = ''
-  if (!form.value.name.trim()) {
-    formError.value = 'El nombre es obligatorio'
-    return
+  if (isSubmitting.value) return
+  isSubmitting.value = true;
+  try{
+    if (!form.value.name.trim()) {
+      formError.value = 'El nombre es obligatorio'
+      return
+    }
+    if (form.value.price <= 0) {
+      formError.value = 'El precio debe ser mayor a 0'
+      return
+    }
+    if (form.value.category_id === 0) {
+      formError.value = 'Seleccioná una categoría'
+      return
+    }
+    if (form.value.provider_id === 0) {
+      formError.value = 'Seleccioná un proveedor'
+      return
+    }
+    if (editingId.value) {
+      await productsStore.update(editingId.value, form.value)
+    } else {
+      await productsStore.create(form.value)
+    }
+    showModal.value = false
   }
-  if (form.value.price <= 0) {
-    formError.value = 'El precio debe ser mayor a 0'
-    return
+  catch (error) {
+    formError.value = 'Ocurrió un error al guardar el producto'
   }
-  if (form.value.category_id === 0) {
-    formError.value = 'Seleccioná una categoría'
-    return
+  finally {
+    isSubmitting.value = false;
   }
-  if (form.value.provider_id === 0) {
-    formError.value = 'Seleccioná un proveedor'
-    return
-  }
-  if (editingId.value) {
-    await productsStore.update(editingId.value, form.value)
-  } else {
-    await productsStore.create(form.value)
-  }
-  showModal.value = false
-}
+};
 
 async function remove(id: number) {
   productToDelete.value = id
@@ -94,7 +105,9 @@ const providerName = (id: number) => providersStore.providers.find(p => p.id ===
       </button>
     </div>
 
-    <div v-if="productsStore.loading" class="text-gray-500">Cargando...</div>
+    <div v-if="productsStore.loading" class="flex justify-center py-12">
+      <div class="animate-spin w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full"></div>
+    </div>
 
     <div v-else class="bg-white rounded-xl shadow-md overflow-hidden flex">
       <table class="text-sm text-left w-full">
@@ -153,7 +166,7 @@ const providerName = (id: number) => providersStore.providers.find(p => p.id ===
         
         <div class="flex justify-end gap-2 mt-4">
           <button @click="showModal = false" class="px-4 py-2 text-gray-600 hover:bg-red-600 hover:text-mauve-100 cursor-pointer">Cancelar</button>
-          <button @click="save" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 cursor-pointer">Guardar</button>
+          <button @click="save" :disabled="isSubmitting" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 cursor-pointer">Guardar</button>
         </div>
       </div>
     </div>
