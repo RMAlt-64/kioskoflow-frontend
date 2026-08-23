@@ -74,6 +74,7 @@ async function create() {
       <div v-if="store.loading" class="flex justify-center py-12">
         <div class="animate-spin w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full"></div>
       </div>
+      <div class="overflow-x-auto">
       <table class="w-full text-sm text-left">
         <thead>
           <tr class="text-gray-500 uppercase">
@@ -90,6 +91,7 @@ async function create() {
           </tr>
         </tbody>
       </table>
+      </div>
     </div>
   </div>
 </template>

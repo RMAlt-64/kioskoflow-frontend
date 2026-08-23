@@ -90,6 +90,7 @@ function cancelDelete() {
     </div>
 
     <div v-else class="bg-white rounded-xl shadow-md overflow-hidden">
+      <div class="overflow-x-auto">
       <table class="w-full text-sm text-left">
         <thead class="bg-gray-50 text-gray-500 uppercase">
           <tr>
@@ -116,6 +117,7 @@ function cancelDelete() {
           </tr>
         </tbody>
       </table>
+      </div>
     </div>
 
     <div v-if="showModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50" @click.self="showModal = false">

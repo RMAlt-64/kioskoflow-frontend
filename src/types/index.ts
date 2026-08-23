@@ -107,3 +107,16 @@ export interface DashboardStats {
   productosStockBajo: {id: number, name: string, stock: number}[]
   clientesConDeuda: {id: number, name: string, saldo: number}[]
 }
+
+export interface SalesReportSummary {
+  cantidad_ventas: number
+  total_facturado: number
+  ticket_promedio: number
+}
+
+export interface TopProductItem {
+  producto_id: number
+  nombre: string
+  cantidad_vendida: number
+  total_facturado: number
+}

@@ -108,8 +108,8 @@ const providerName = (id: number) => providersStore.providers.find(p => p.id ===
     <div v-if="productsStore.loading" class="flex justify-center py-12">
       <div class="animate-spin w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full"></div>
     </div>
-
-    <div v-else class="bg-white rounded-xl shadow-md overflow-hidden flex">
+    <div v-else class="bg-white rounded-xl shadow-md overflow-hidden">
+      <div class="overflow-x-auto">
       <table class="text-sm text-left w-full">
         <thead class="bg-gray-50 text-gray-500 uppercase">
           <tr>
@@ -142,6 +142,7 @@ const providerName = (id: number) => providersStore.providers.find(p => p.id ===
           </tr>
         </tbody>
       </table>
+      </div>
     </div>
 
     <div v-if="showModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50" @click.self="showModal = false">

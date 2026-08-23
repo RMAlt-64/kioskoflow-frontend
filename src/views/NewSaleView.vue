@@ -118,7 +118,7 @@ async function submitSale() {
           <div v-if="productsStore.loading" class="flex justify-center py-12">
             <div class="animate-spin w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full"></div>
           </div>
-          <div v-else class="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-80 overflow-y-auto">
+          <div v-else class="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-80 overflow-y-auto modern-scroll">
             <button
               v-for="prod in filteredProducts"
               :key="prod.id"
@@ -138,7 +138,7 @@ async function submitSale() {
         <div class="bg-white rounded-xl shadow-md p-6">
           <h3 class="text-lg font-semibold mb-3">Carrito</h3>
           <div v-if="cart.length === 0" class="text-gray-400 text-sm">Carrito vacío</div>
-          <div v-else class="space-y-2 max-h-60 overflow-y-auto mb-3">
+          <div v-else class="space-y-2 max-h-60 overflow-y-auto modern-scroll mb-3">
             <div v-for="item in cart" :key="item.product_id" class="flex items-center justify-between text-sm border-b pb-2">
               <div class="flex-1">
                 <p class="font-medium">{{ item.name }}</p>

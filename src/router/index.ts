@@ -8,6 +8,7 @@ import NewSaleView from '@/views/NewSaleView.vue'
 import SalesHistoryView from '@/views/SalesHistoryView.vue'
 import CustomerAccountView from '@/views/CustomerAccountView.vue'
 import UsersView from '@/views/UsersView.vue'
+import ReportsView from '@/views/ReportsView.vue'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import LoginView from '@/views/LoginView.vue'
 import { useAuthStore } from '@/stores/useAuthStore'
@@ -34,6 +35,7 @@ const router = createRouter({
         { path: 'ventas/historial', name: 'sales-history', component: SalesHistoryView },
         { path: 'cuenta-corriente', name: 'customer-account', component: CustomerAccountView },
         { path: 'usuarios', name: 'users', component: UsersView },
+        { path: 'reportes', name: 'reports', component: ReportsView },
       ],
     },
   ],

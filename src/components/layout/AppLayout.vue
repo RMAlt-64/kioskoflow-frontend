@@ -20,6 +20,7 @@ const navigation = computed(() => {
     { name: 'Nueva Venta', path: '/ventas/nueva', icon: '🛒' },
     { name: 'Historial Ventas', path: '/ventas/historial', icon: '📋' },
     { name: 'Cuenta Corriente', path: '/cuenta-corriente', icon: '💰' },
+    { name: 'Reportes', path: '/reportes', icon: '📈' },
   ]
 
   // Solo agregar "Usuarios" si es admin
@@ -48,7 +49,7 @@ function handleLogout() {
       <div class="p-5 border-b border-gray-700">
         <h1 class="text-xl font-bold tracking-wide">🏪 KioskoFlow</h1>
       </div>
-      <nav class="flex-1 overflow-y-auto p-3 space-y-1">
+      <nav class="flex-1 overflow-y-auto no-scrollbar p-3 space-y-1">
         <router-link
           v-for="item in navigation"
           :key="item.path"
@@ -68,7 +69,7 @@ function handleLogout() {
         KioskoFlow v1.0
       </div>
     </aside>
-    <main class="flex-1 overflow-y-auto p-6">
+    <main class="flex-1 overflow-y-auto modern-scroll p-6">
       <div class="max-w-7xl mx-auto">
         <h2 class="text-2xl font-bold text-gray-800 mb-6">{{ pageTitle }}</h2>
         <RouterView />
@@ -76,3 +77,14 @@ function handleLogout() {
     </main>
   </div>
 </template>
+
+<style scoped>
+/* Oculta la barra de scroll pero mantiene el scroll funcional */
+.no-scrollbar {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none; /* Chrome/Safari/Edge */
+}
+</style>
