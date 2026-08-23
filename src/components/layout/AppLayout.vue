@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/useAuthStore'
+import ToastContainer from '@/components/ToastContainer.vue'
 
 
 const route = useRoute();    // para leer la ruta actual
@@ -42,6 +43,7 @@ function handleLogout() {
 
 <template>
   <div class="flex h-screen bg-gray-100">
+    <ToastContainer />
     <aside class="w-64 bg-gray-900 text-white flex flex-col shrink-0">
       <div class="p-5 border-b border-gray-700">
         <h1 class="text-xl font-bold tracking-wide">🏪 KioskoFlow</h1>

@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useCustomersStore } from '@/stores/useCustomersStore'
+import { useToast } from '@/composables/useToast'
 
 const store = useCustomersStore()
+const toast = useToast()
 const searchTerm = ref('');
 const showCreate = ref(false);
 const createForm = ref({ name: '', lastName: '', phone: '', DNI: '', creditMax: 0, allow_credit: false });
@@ -25,18 +27,22 @@ function selectCustomer(c: { customer_id: number; nombre: string; dni: string })
 }
 
 async function createCustomer() {
+  if (!createForm.value.name.trim()) {
+    toast.error('El nombre es obligatorio')
+    return
+  }
   if (isSubmitting.value) return;
   isSubmitting.value = true
   try{
     await store.create(createForm.value)
+    toast.success(`Cliente "${createForm.value.name}" creado correctamente`)
     showCreate.value = false
     createForm.value = { name: '', lastName: '', phone: '', DNI: '', creditMax: 0, allow_credit: false }
-  } catch (error) {
-    console.error(error)
+  } catch (e: any) {
+    toast.error(e.message || 'Error al crear el cliente')
   } finally {
     isSubmitting.value = false
   };
-  
 }
 </script>
 

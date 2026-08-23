@@ -2,8 +2,10 @@
 import { onMounted, ref } from 'vue';
 import { useProvidersStore } from '@/stores/useProvidersStore';
 import ConfirmModal from '@/components/ConfirmModal.vue';
+import { useToast } from '@/composables/useToast';
 
 const store = useProvidersStore()
+const toast = useToast()
 const showModal = ref(false)
 const editingId = ref<number | null>(null)
 const form = ref({ name: '', phone: '', direction: '' })
@@ -27,18 +29,24 @@ function openEdit(prov: { id: number; name: string; phone: string | null; direct
 }
 
 async function save() {
+  if (!form.value.name.trim()) {
+    toast.error('El nombre es obligatorio')
+    return
+  }
   const data = { ...form.value, phone: form.value.phone || null, direction: form.value.direction || null };
   if (isSubmitting.value) return;
   isSubmitting.value = true;
   try{
     if (editingId.value) {
-    await store.update(editingId.value, data)
-  } else {
-    await store.create(data)
-  }
-  showModal.value = false
-  } catch (error) {
-    console.error(error);
+      await store.update(editingId.value, data)
+      toast.success('Proveedor actualizado correctamente')
+    } else {
+      await store.create(data)
+      toast.success('Proveedor creado correctamente')
+    }
+    showModal.value = false
+  } catch (e: any) {
+    toast.error(e.message || 'Error al guardar el proveedor')
   } finally {
     isSubmitting.value = false;
   };
@@ -51,7 +59,12 @@ async function remove(id: number) {
 
 async function confirmDelete() {
   if (providerToDelete.value) {
-    await store.remove(providerToDelete.value)
+    try {
+      await store.remove(providerToDelete.value)
+      toast.success('Proveedor eliminado correctamente')
+    } catch (e: any) {
+      toast.error(e.message || 'Error al eliminar el proveedor')
+    }
   }
   showDeleteConfirm.value = false
   providerToDelete.value = null

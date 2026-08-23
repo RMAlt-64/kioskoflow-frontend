@@ -2,16 +2,17 @@
 import { ref } from 'vue'
 import { useCustomersStore } from '@/stores/useCustomersStore'
 import { useCustomerAccountStore } from '@/stores/useCustomerAccountStore'
+import { useToast } from '@/composables/useToast'
 
 const customersStore = useCustomersStore()
 const accountStore = useCustomerAccountStore()
+const toast = useToast()
 
 const searchTerm = ref('');
 const selectedCustomerId = ref<number | null>(null);
 const selectedCustomerName = ref('');
 const paymentAmount = ref(0);
 const paymentDesc = ref('');
-const message = ref('');
 const isSubmitting = ref(false);
 
 let searchTimer: ReturnType<typeof setTimeout>
@@ -30,7 +31,6 @@ function selectCustomer(c: { customer_id: number; nombre: string }) {
   searchTerm.value = c.nombre
   customersStore.searchResults = []
   accountStore.fetchBalance(c.customer_id)
-  message.value = ''
 }
 
 async function registerPayment() {
@@ -43,11 +43,11 @@ async function registerPayment() {
       amount: paymentAmount.value,
       description: paymentDesc.value || undefined,
     })
-    message.value = res.message
+    toast.success(res.message || 'Pago registrado correctamente')
     paymentAmount.value = 0
     paymentDesc.value = ''
   } catch (e: any) {
-    message.value = e.message || 'Error al registrar pago'
+    toast.error(e.message || 'Error al registrar pago')
   } finally {
     isSubmitting.value = false;
   };
@@ -80,10 +80,6 @@ async function registerPayment() {
           </button>
         </div>
       </div>
-    </div>
-
-    <div v-if="message" class="bg-blue-100 border border-blue-400 text-blue-700 px-4 py-3 rounded-lg mb-4">
-      {{ message }}
     </div>
 
     <div v-if="accountStore.balance" class="bg-white rounded-xl shadow-md p-6 mb-6">

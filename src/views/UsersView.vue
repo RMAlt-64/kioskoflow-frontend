@@ -2,11 +2,13 @@
 import { ref } from 'vue';
 import { useUsersStore } from '@/stores/useUsersStore';
 import { onMounted } from 'vue';
+import { useToast } from '@/composables/useToast';
 
 const store = useUsersStore()
+const toast = useToast();
 const username = ref('')
 const role = ref<'Administrador' | 'Empleado'>('Empleado')
-const message = ref('');
+const password = ref('')
 const isSubmitting = ref(false);
 
 onMounted(async () => {
@@ -14,16 +16,22 @@ onMounted(async () => {
 })
 
 async function create() {
+  if (password.value.length < 6) {
+    toast.error('La contraseña debe tener al menos 6 caracteres');
+    return;
+  };
   if (!username.value.trim()) return;
   if (isSubmitting.value) return;
   isSubmitting.value = true;
+
   try {
-    const user = await store.create({ username: username.value, role: role.value })
-    message.value = `Usuario "${user.username}" creado como ${user.role}`
-    username.value = ''
+    const user = await store.create({ username: username.value, password: password.value, role: role.value })
+    toast.success(`Usuario "${user.username}" creado como ${user.role}`)
+    username.value = '';
+    password.value = '';
     role.value = 'Empleado'
   } catch (e: any) {
-    message.value = e.message || 'Error al crear usuario'
+    toast.error(e.message || 'Error al crear usuario')
   } finally {
     isSubmitting.value = false;
   };
@@ -32,10 +40,6 @@ async function create() {
 
 <template>
   <div>
-    <div v-if="message" class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg mb-4">
-      {{ message }}
-    </div>
-
     <div class="bg-white rounded-xl shadow-md p-6 max-w-md">
       <h3 class="text-lg font-semibold mb-4">Crear Usuario</h3>
       <div class="space-y-3">
@@ -45,13 +49,19 @@ async function create() {
           class="w-full border rounded-lg px-3 py-2"
           @keyup.enter="create"
         />
+        <input
+            v-model="password"
+            type="password"
+            placeholder="Contraseña"
+            class="w-full border rounded-lg px-3 py-2"
+        />
         <select v-model="role" class="w-full border rounded-lg px-3 py-2">
           <option value="Empleado">Empleado</option>
           <option value="Administrador">Administrador</option>
         </select>
         <button
           @click="create"
-          :disabled="!username.trim() || isSubmitting"
+          :disabled="!username.trim() || isSubmitting || password.length < 6"
           class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50"
         >
           Crear Usuario

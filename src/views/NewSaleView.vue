@@ -5,18 +5,18 @@ import { useCustomersStore } from '@/stores/useCustomersStore'
 import { useSalesStore } from '@/stores/useSalesStore'
 import type { PaymentMethod } from '@/types'
 import { useAuthStore } from '@/stores/useAuthStore'
+import { useToast } from '@/composables/useToast'
 
 const productsStore = useProductsStore()
 const customersStore = useCustomersStore()
 const salesStore = useSalesStore()
 const authStore = useAuthStore()
+const toast = useToast()
 
 const cart = ref<{ product_id: number; name: string; price: number; quantity: number; stock: number }[]>([])
 const customerSearch = ref('');
 const selectedCustomer = ref<{ customer_id: number; nombre: string; permite_credito:boolean } | null>(null);
 const paymentMethod = ref<PaymentMethod>('Efectivo');
-const successMessage = ref('');
-const errorMessage = ref('');
 const productSearch = ref('');
 const isSubmitting = ref(false);
 
@@ -41,7 +41,7 @@ function addToCart(product: { id: number; name: string; price: number; stock: nu
   const existing = cart.value.find(item => item.product_id === product.id)
   if (existing) {
     if (existing.quantity < product.stock) existing.quantity++
-    else alert('Stock insuficiente')
+    else toast.error('Stock insuficiente')
   } else {
     cart.value.push({ product_id: product.id, name: product.name, price: Number(product.price), quantity: 1, stock: product.stock })
   }
@@ -76,12 +76,10 @@ function selectCustomer(c: { customer_id: number; nombre: string; permite_credit
 }
 
 async function submitSale() {
-  successMessage.value = '';
-  errorMessage.value = '';
   const currentUser = authStore.user
 
   if (!selectedCustomer.value || !currentUser?.id || cart.value.length === 0 || !paymentMethod.value) {
-    errorMessage.value = 'Completá todos los campos requeridos.'
+    toast.error('Completá todos los campos requeridos.')
     return
   }
   if (isSubmitting.value) return
@@ -93,13 +91,13 @@ async function submitSale() {
       products: cart.value.map(item => ({ product_id: item.product_id, quantity: item.quantity })),
       payment_method: paymentMethod.value,
     })
-    successMessage.value = `Venta #${result.sale_id} realizada por $${Number(result.total).toFixed(2)}`
+    toast.success(`Venta #${result.sale_id} realizada por $${Number(result.total).toFixed(2)}`)
     cart.value = []
     selectedCustomer.value = null
     customerSearch.value = ''
     await productsStore.fetchAll()
   } catch (e: any) {
-    errorMessage.value = e.message || 'Error al procesar la venta'
+    toast.error(e.message || 'Error al procesar la venta')
   } finally {
     isSubmitting.value = false
   };
@@ -108,13 +106,6 @@ async function submitSale() {
 
 <template>
   <div>
-    <div v-if="successMessage" class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg mb-4">
-      {{ successMessage }}
-    </div>
-    <div v-if="errorMessage" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg mb-4">
-      {{ errorMessage }}
-    </div>
-
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <div class="lg:col-span-2 space-y-6">
         <div class="bg-white rounded-xl shadow-md p-6">

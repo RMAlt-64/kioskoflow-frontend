@@ -2,8 +2,10 @@
 import { onMounted, ref, computed } from 'vue'
 import { useSalesStore } from '@/stores/useSalesStore'
 import ConfirmModal from '@/components/ConfirmModal.vue'
+import { useToast } from '@/composables/useToast'
 
 const store = useSalesStore();
+const toast = useToast();
 const expandedSale = ref<number | null>(null);
 const showConfirm = ref(false);
 const saleToAnull = ref<number | null>(null);
@@ -41,10 +43,11 @@ async function doAnular() {
   anulling.value = true
   try {
     await store.anular(saleToAnull.value)
+    toast.success(`Venta #${saleToAnull.value} anulada correctamente`)
     showConfirm.value = false
     saleToAnull.value = null
   } catch {
-    alert('Error al anular la venta.')
+    toast.error('Error al anular la venta.')
   } finally {
     anulling.value = false
   }

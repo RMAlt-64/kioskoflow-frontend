@@ -2,8 +2,10 @@
 import { onMounted, ref } from 'vue';
 import { useCategoriesStore } from '@/stores/useCategoriesStore';
 import ConfirmModal from '@/components/ConfirmModal.vue';
+import { useToast } from '@/composables/useToast';
 
 const store = useCategoriesStore();
+const toast = useToast();
 const showModal = ref(false);
 const editingId = ref<number | null>(null);
 const formName = ref('');
@@ -29,17 +31,23 @@ function openEdit(cat: { id: number; name: string }) {
 };
 
 async function save() {
+  if (!formName.value.trim()) {
+    toast.error('El nombre es obligatorio')
+    return
+  }
   if (isSubmitting.value) return;
   isSubmitting.value = true;
   try{
     if (editingId.value) {
       await store.update(editingId.value, formName.value)
+      toast.success('Categoría actualizada correctamente')
     } else {
       await store.create(formName.value)
+      toast.success('Categoría creada correctamente')
     }
     showModal.value = false;
-  } catch (error) {
-    console.error(error);
+  } catch (e: any) {
+    toast.error(e.message || 'Error al guardar la categoría')
   } finally {
     isSubmitting.value = false;
   }
@@ -52,8 +60,12 @@ async function remove(id: number) {
 
 async function confirmDelete() {
   if (categoryToDelete.value) {
-    await store.remove(categoryToDelete.value)
-    
+    try {
+      await store.remove(categoryToDelete.value)
+      toast.success('Categoría eliminada correctamente')
+    } catch (e: any) {
+      toast.error(e.message || 'Error al eliminar la categoría')
+    }
   }
   showDeleteConfirm.value = false
   categoryToDelete.value = null
