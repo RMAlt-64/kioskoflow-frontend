@@ -7,4 +7,6 @@ export const customersService = {
       `/customers/search?term=${encodeURIComponent(term)}`
     ),
   create: (data: Partial<Customer>) => api.post<Customer>('/customers', data),
+  getById: (id: number) => api.get<Customer>(`/customers/${id}`),
+  update: (id: number, data: Partial<Customer>) => api.put<Customer>(`/customers/${id}`, data),
 }

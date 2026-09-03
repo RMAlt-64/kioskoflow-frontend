@@ -6,7 +6,6 @@ import ProvidersView from '@/views/ProvidersView.vue'
 import CustomersView from '@/views/CustomersView.vue'
 import NewSaleView from '@/views/NewSaleView.vue'
 import SalesHistoryView from '@/views/SalesHistoryView.vue'
-import CustomerAccountView from '@/views/CustomerAccountView.vue'
 import UsersView from '@/views/UsersView.vue'
 import ReportsView from '@/views/ReportsView.vue'
 import AppLayout from '@/components/layout/AppLayout.vue'
@@ -33,7 +32,7 @@ const router = createRouter({
         { path: 'clientes', name: 'customers', component: CustomersView },
         { path: 'ventas/nueva', name: 'new-sale', component: NewSaleView },
         { path: 'ventas/historial', name: 'sales-history', component: SalesHistoryView },
-        { path: 'cuenta-corriente', name: 'customer-account', component: CustomerAccountView },
+        { path: 'cuenta-corriente', redirect: '/clientes' },
         { path: 'usuarios', name: 'users', component: UsersView },
         { path: 'reportes', name: 'reports', component: ReportsView },
       ],

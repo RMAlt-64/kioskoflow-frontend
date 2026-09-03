@@ -6,6 +6,8 @@ import { useSalesStore } from '@/stores/useSalesStore'
 import type { PaymentMethod } from '@/types'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { useToast } from '@/composables/useToast'
+import type { SaleHistoryItem } from '@/types'
+import Ticket from '@/components/Ticket.vue'
 
 const productsStore = useProductsStore()
 const customersStore = useCustomersStore()
@@ -19,6 +21,8 @@ const selectedCustomer = ref<{ customer_id: number; nombre: string; permite_cred
 const paymentMethod = ref<PaymentMethod>('Efectivo');
 const productSearch = ref('');
 const isSubmitting = ref(false);
+const lastSale = ref<SaleHistoryItem | null>(null);
+const showTicketModal = ref(false);
 
 const filteredProducts = computed(() => {
   const q = productSearch.value.toLowerCase().trim()
@@ -49,6 +53,10 @@ function addToCart(product: { id: number; name: string; price: number; stock: nu
 
 function removeFromCart(productId: number) {
   cart.value = cart.value.filter(item => item.product_id !== productId)
+}
+
+function printTicket() {
+  window.print()
 }
 
 function updateQuantity(productId: number, qty: number) {
@@ -92,10 +100,29 @@ async function submitSale() {
       payment_method: paymentMethod.value,
     })
     toast.success(`Venta #${result.sale_id} realizada por $${Number(result.total).toFixed(2)}`)
+
+    lastSale.value = {
+      venta_id: result.sale_id,
+      fecha: new Date().toISOString(),
+      total: Number(result.total),
+      metodo_pago: paymentMethod.value,
+      status: 'completada',
+      vendedor: authStore.user?.username || 'Desconocido',
+      cliente: selectedCustomer.value?.nombre || 'Consumidor Final',
+      productos_vendidos: cart.value.map(item => ({
+        producto_id: item.product_id,
+        nombre_producto: item.name,
+        cantidad: item.quantity,
+        precio_unitario_historico: Number(item.price),
+        subtotal: Number(item.price) * item.quantity,
+      })),
+    }
+
     cart.value = []
     selectedCustomer.value = null
     customerSearch.value = ''
     await productsStore.fetchAll()
+    showTicketModal.value = true
   } catch (e: any) {
     toast.error(e.message || 'Error al procesar la venta')
   } finally {
@@ -213,6 +240,35 @@ async function submitSale() {
             Cobrar ${{ subtotal.toFixed(2) }}
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <div
+    v-if="showTicketModal && lastSale"
+    class="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+  >
+    <div class="bg-white rounded-xl shadow-2xl p-4 max-h-[90vh] overflow-y-auto modern-scroll">
+      <div class="flex justify-between items-center mb-3 border-b pb-3 no-print">
+        <h3 class="font-semibold text-lg">Venta realizada — ¿Imprimir ticket?</h3>
+        <button @click="showTicketModal = false" class="text-gray-500 hover:text-gray-800 text-xl">&times;</button>
+      </div>
+      <div class="flex justify-center">
+        <Ticket :sale="lastSale" />
+      </div>
+      <div class="flex justify-center gap-3 mt-4 no-print">
+        <button
+          @click="printTicket"
+          class="px-5 py-2 bg-blue-600 text-white rounded-lg font-bold hover:bg-blue-700"
+        >
+          🖨️ Imprimir
+        </button>
+        <button
+          @click="showTicketModal = false"
+          class="px-5 py-2 bg-gray-200 text-gray-700 rounded-lg font-bold hover:bg-gray-300"
+        >
+          Cerrar
+        </button>
       </div>
     </div>
   </div>

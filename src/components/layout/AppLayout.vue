@@ -19,7 +19,6 @@ const navigation = computed(() => {
     { name: 'Clientes', path: '/clientes', icon: '👤' },
     { name: 'Nueva Venta', path: '/ventas/nueva', icon: '🛒' },
     { name: 'Historial Ventas', path: '/ventas/historial', icon: '📋' },
-    { name: 'Cuenta Corriente', path: '/cuenta-corriente', icon: '💰' },
     { name: 'Reportes', path: '/reportes', icon: '📈' },
   ]
 

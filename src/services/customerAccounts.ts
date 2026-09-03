@@ -6,4 +6,6 @@ export const customerAccountsService = {
     api.post<{ message: string; movement: CustomerAccount }>('/customer-accounts/payment', data),
   getBalance: (customerId: number) =>
     api.get<CustomerBalance>(`/customer-accounts/balance/${customerId}`),
+  getHistory: (customerId: number) =>
+    api.get<CustomerAccount[]>(`/customer-accounts/history/${customerId}`),
 }

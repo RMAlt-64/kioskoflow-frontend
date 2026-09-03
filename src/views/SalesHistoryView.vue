@@ -2,6 +2,7 @@
 import { onMounted, ref, computed } from 'vue'
 import { useSalesStore } from '@/stores/useSalesStore'
 import ConfirmModal from '@/components/ConfirmModal.vue'
+import Ticket from '@/components/Ticket.vue'
 import { useToast } from '@/composables/useToast'
 
 const store = useSalesStore();
@@ -13,6 +14,17 @@ const anulling = ref(false);
 const startDate = ref<string | null>(null);
 const filterMethod = ref<string | null>(null);
 const endDate = ref<string | null>(null);
+const showTicketModal = ref(false);
+const ticketSale = ref<any>(null);
+
+function printTicket() {
+  window.print()
+}
+
+function openTicket(sale: any) {
+  ticketSale.value = sale
+  showTicketModal.value = true
+}
 
 onMounted(() => store.fetchHistory())
 
@@ -136,7 +148,15 @@ function clearFilters() {
             </tbody>
           </table>
           <div class="flex justify-between items-center mt-3">
-            <p class="text-xs text-gray-500">Vendido por: {{ sale.vendedor }}</p>
+            <div class="flex items-center gap-3">
+              <p class="text-xs text-gray-500">Vendido por: {{ sale.vendedor }}</p>
+              <button
+                @click.stop="openTicket(sale)"
+                class="text-xs text-blue-600 hover:text-blue-800 font-semibold"
+              >
+                🖨️ Imprimir
+              </button>
+            </div>
             <button
               v-if="sale.status === 'completada'"
               @click.stop="confirmAnular(sale.venta_id)"
@@ -157,5 +177,34 @@ function clearFilters() {
       @confirm="doAnular"
       @cancel="showConfirm = false"
     />
+
+    <div
+      v-if="showTicketModal && ticketSale"
+      class="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+    >
+      <div class="bg-white rounded-xl shadow-2xl p-4 max-h-[90vh] overflow-y-auto modern-scroll">
+        <div class="flex justify-between items-center mb-3 border-b pb-3 no-print">
+          <h3 class="font-semibold text-lg">Ticket #{{ ticketSale.venta_id }}</h3>
+          <button @click="showTicketModal = false" class="text-gray-500 hover:text-gray-800 text-xl">&times;</button>
+        </div>
+        <div class="flex justify-center">
+          <Ticket :sale="ticketSale" />
+        </div>
+        <div class="flex justify-center gap-3 mt-4 no-print">
+          <button
+            @click="printTicket"
+            class="px-5 py-2 bg-blue-600 text-white rounded-lg font-bold hover:bg-blue-700"
+          >
+            🖨️ Imprimir
+          </button>
+          <button
+            @click="showTicketModal = false"
+            class="px-5 py-2 bg-gray-200 text-gray-700 rounded-lg font-bold hover:bg-gray-300"
+          >
+            Cerrar
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>

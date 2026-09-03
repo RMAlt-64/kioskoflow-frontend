@@ -1,42 +1,28 @@
-# kioskoflow-frontend
+# KioskoFlow Frontend — SPA Vue 3
 
-This template should help get you started developing with Vue 3 in Vite.
+Parte del sistema **KioskoFlow** (ver `../../README.md`).
 
-## Recommended IDE Setup
+## ¿Qué problema resuelve?
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+Interfaz para que el comerciante gestione sin planillas: carga productos, registra ventas, consulta deuda de clientes y ve reportes. 100% responsive para mostrar en mostrador o celular.
 
-## Recommended Browser Setup
+## Stack
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+Vue 3 (Composition API) + Pinia 3 + Vue Router 5 + Vite 8 + TypeScript + Tailwind CSS v4
 
-## Type Support for `.vue` Imports in TS
+## Estructura
 
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
+- `src/stores/` — 8 stores Pinia (useAuth, useProducts, useSales, etc.)
+- `src/services/api.ts` — capa fetch centralizada (Bearer JWT, manejo 401 → logout)
+- `src/views/` — 11 vistas (Login, Dashboard, Products, NewSale, SalesHistory, Reports, etc.)
+- `src/router/index.ts` — guards `isAuthenticated`
 
-## Customize configuration
+## Ejecutar
 
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
-
-```sh
+```bash
 npm install
+npm run dev        # http://localhost:5173
+npm run build      # dist/ para producción
 ```
 
-### Compile and Hot-Reload for Development
-
-```sh
-npm run dev
-```
-
-### Type-Check, Compile and Minify for Production
-
-```sh
-npm run build
-```
+Configurar `VITE_API_URL` si el backend no está en `http://localhost:3000`.
