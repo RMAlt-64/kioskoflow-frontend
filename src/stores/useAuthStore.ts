@@ -1,5 +1,6 @@
 import { ref, computed } from 'vue';
 import { defineStore } from 'pinia';
+import { api } from '@/services/api';
 
 export const useAuthStore = defineStore('auth', () => {
   const token = ref(localStorage.getItem('token') || null);
@@ -8,21 +9,11 @@ export const useAuthStore = defineStore('auth', () => {
 
   const isAuthenticated = computed(() => !!token.value);
 
-  async function login (username: string, password: string) { 
-    const response = await fetch('http://localhost:3000/api/auth/login', {
-    method: 'POST',
-    headers: {
-        'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ username, password }),
-    });
-
-    if (!response.ok) {
-    const errorData = await response.json();
-    throw new Error(errorData.message || 'Error al iniciar sesión');
-    }
-
-    const data = await response.json();
+  async function login (username: string, password: string) {
+    const data = await api.post<{ token: string; user: { id: number; username: string; role: string } }>(
+      '/auth/login',
+      { username, password }
+    );
     token.value = data.token;
     localStorage.setItem('token', data.token);
     user.value = data.user;
